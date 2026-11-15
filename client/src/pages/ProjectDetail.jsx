@@ -54,7 +54,7 @@ export default function ProjectDetail({ email, onSignOut }) {
   const [revokingId, setRevokingId] = useState(null);
 
   async function copyAll() {
-    if (!otpOpen) {
+    if (!otpOpen && !otpDisabled) {
       setShowOtp(true);
       return;
     }
@@ -227,7 +227,7 @@ export default function ProjectDetail({ email, onSignOut }) {
               <button type="button" className="btn btn-accent detail-topbar-btn" onClick={() => reveal(null)} disabled={revealingAll || state.loading} aria-busy={revealingAll}>
                 {revealingAll ? 'Revealing…' : 'Reveal all'}
               </button>
-              <button type="button" className="btn btn-secondary detail-topbar-btn" onClick={copyAll} disabled={!otpOpen || revealedCount === 0 || state.loading}>
+              <button type="button" className="btn btn-secondary detail-topbar-btn" onClick={copyAll} disabled={(!otpOpen && !otpDisabled) || revealedCount === 0 || state.loading}>
                 Copy all
               </button>
               <button type="button" className="btn btn-secondary detail-topbar-btn" onClick={() => setConfirmVault(true)} disabled={busyDelete}>
