@@ -11,6 +11,7 @@ const otpRouter = require('./routes/otp');
 const sharesRouter = require('./routes/shares');
 const shareAccessRouter = require('./routes/shareAccess');
 const { auth } = require('./auth');
+const { isOtpGateDisabled } = require('./otp');
 const { toNodeHandler } = require('better-auth/node');
 
 const app = express();
@@ -23,6 +24,10 @@ app.all('/api/auth/*splat', toNodeHandler(auth));
 app.use(express.json({ limit: '1mb' }));
 
 app.get('/health', (_req, res) => res.json({ ok: true }));
+
+// Public runtime flags, read-only and secret-free. Lets the client render the
+// real lock state instead of guessing whether step-up is on.
+app.get('/api/config', (_req, res) => res.json({ otpGateDisabled: isOtpGateDisabled() }));
 
 app.use('/api/projects', projectsRouter);
 app.use('/api/keys', keysRouter);

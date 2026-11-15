@@ -37,6 +37,7 @@ export default function ProjectDetail({ email, onSignOut }) {
   const [now, setNow] = useState(Date.now());
   const [showOtp, setShowOtp] = useState(false);
   const [otpStatus, setOtpStatus] = useState(null);
+  const [otpDisabled, setOtpDisabled] = useState(false);
   const [state, setState] = useState({ loading: true, error: '' });
   const [pendingKeyId, setPendingKeyId] = useState(null);
   const [navOpen, setNavOpen] = useState(false);
@@ -54,14 +55,16 @@ export default function ProjectDetail({ email, onSignOut }) {
   const load = useCallback(async () => {
     setState({ loading: true, error: '' });
     try {
-      const [list, found] = await Promise.all([
+      const [list, found, config] = await Promise.all([
         api.listKeys(email, projectId),
         api.listProjects(email)
           .then((ps) => ps.find((p) => String(p.id) === String(projectId)) || null)
           .catch(() => null),
+        api.getConfig().catch(() => null),
       ]);
       setKeys(list);
       if (found) setProjectName(found.name);
+      if (config) setOtpDisabled(Boolean(config.otpGateDisabled));
       setState({ loading: false, error: '' });
     } catch (err) {
       setState({ loading: false, error: err.message });
@@ -202,9 +205,11 @@ export default function ProjectDetail({ email, onSignOut }) {
               </div>
             </div>
             <div className="topbar-actions">
-              <button type="button" className="btn btn-secondary detail-topbar-btn" onClick={() => { setPendingKeyId(null); setShowOtp(true); }}>
-                Unlock
-              </button>
+              {!otpDisabled && (
+                <button type="button" className="btn btn-secondary detail-topbar-btn" onClick={() => { setPendingKeyId(null); setShowOtp(true); }}>
+                  Unlock
+                </button>
+              )}
               <button type="button" className="btn btn-accent detail-topbar-btn" onClick={() => reveal(null)} disabled={revealingAll || state.loading} aria-busy={revealingAll}>
                 {revealingAll ? 'Revealing…' : 'Reveal all'}
               </button>
@@ -214,20 +219,32 @@ export default function ProjectDetail({ email, onSignOut }) {
             </div>
           </div>
 
-          <div className={otpOpen ? 'card detail-lock open' : 'card detail-lock'} role="status">
-            <div className="detail-lock-state">
-              <span className="detail-lock-dot" aria-hidden="true" />
-              <div>
-                <b>{otpOpen ? `Open for about ${openMins} more min` : 'Locked'}</b>
-                <p>{otpOpen ? 'Reveals and copies work until the window closes.' : 'Confirm the emailed code once. It lasts about 30 minutes.'}</p>
+          {otpDisabled ? (
+            <div className="card detail-lock" role="status">
+              <div className="detail-lock-state">
+                <span className="detail-lock-dot" aria-hidden="true" />
+                <div>
+                  <b>Step-up verification is off</b>
+                  <p>Codes are paused. Reveals use your signed-in session only, and every reveal is still logged.</p>
+                </div>
               </div>
             </div>
-            {!otpOpen && (
-              <button type="button" className="btn btn-secondary detail-lock-btn" onClick={() => { setPendingKeyId(null); setShowOtp(true); }}>
-                Send code
-              </button>
-            )}
-          </div>
+          ) : (
+            <div className={otpOpen ? 'card detail-lock open' : 'card detail-lock'} role="status">
+              <div className="detail-lock-state">
+                <span className="detail-lock-dot" aria-hidden="true" />
+                <div>
+                  <b>{otpOpen ? `Open for about ${openMins} more min` : 'Locked'}</b>
+                  <p>{otpOpen ? 'Reveals and copies work until the window closes.' : 'Confirm the emailed code once. It lasts about 30 minutes.'}</p>
+                </div>
+              </div>
+              {!otpOpen && (
+                <button type="button" className="btn btn-secondary detail-lock-btn" onClick={() => { setPendingKeyId(null); setShowOtp(true); }}>
+                  Send code
+                </button>
+              )}
+            </div>
+          )}
 
           <div className="tabs seg detail-tabs" role="tablist" aria-label="Vault sections">
             <button type="button" role="tab" aria-selected={tab === 'keys'} onClick={() => setTab('keys')}>Keys</button>

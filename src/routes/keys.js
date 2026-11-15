@@ -5,7 +5,7 @@ const { getPool } = require('../db');
 const { requireUser } = require('../requireUser');
 const { encrypt, decrypt } = require('../crypto');
 const { parseKeyContent } = require('../parseEnv');
-const { hashCode } = require('../otp');
+const { hashCode, isOtpGateDisabled } = require('../otp');
 const { requirePermission } = require('../rbac');
 
 const router = express.Router();
@@ -18,6 +18,8 @@ async function ownsProject(pool, userEmail, projectId) {
 }
 
 async function otpValid(pool, userEmail, projectId) {
+  // Outage switch: session alone is enough while OTP_GATE_DISABLED=true.
+  if (isOtpGateDisabled()) return true;
   const { rows } = await pool.query(
     `SELECT id FROM otps WHERE user_email = $1 AND project_id = $2 AND consumed = false AND expires_at > NOW() ORDER BY created_at DESC LIMIT 1`,
     [userEmail, projectId]

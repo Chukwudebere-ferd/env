@@ -26,6 +26,7 @@ async function handle(res) {
 }
 
 export const api = {
+  getConfig: () => fetch(`${BASE}/api/config`).then(handle),
   listProjects: (email) => fetch(`${BASE}/api/projects`, { headers: headers(email), credentials: 'include' }).then(handle),
   createProject: (email, name) =>
     fetch(`${BASE}/api/projects`, opts('POST', email, { name })).then(handle),
