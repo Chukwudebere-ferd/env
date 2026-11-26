@@ -1,6 +1,7 @@
 // Express entrypoint. Exports app; only listens when run directly.
 // Never auto-start during tooling: `node src/index.js` to run manually.
 require('dotenv').config();
+const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -34,6 +35,15 @@ app.use('/api/keys', keysRouter);
 app.use('/api/otp', otpRouter);
 app.use('/api/shares', sharesRouter);
 app.use('/api/share', shareAccessRouter);
+
+// The Vite build is packaged in the same image by Pxxl. Serve the dashboard
+// from the root hostname while keeping all /api/* traffic on the Express API.
+const clientDist = path.join(__dirname, '../client/dist');
+app.use(express.static(clientDist));
+app.get('*splat', (req, res, next) => {
+  if (req.path.startsWith('/api/')) return next();
+  res.sendFile(path.join(clientDist, 'index.html'));
+});
 
 // eslint-disable-next-line no-unused-vars
 app.use((err, _req, res, _next) => {
