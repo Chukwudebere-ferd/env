@@ -5,8 +5,10 @@
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
+    "build": "npm --prefix client ci && npm --prefix client run build",
     "dev": "nodemon src/index.js",
     "db:generate": "drizzle-kit generate",
+    "db:migrate": "node src/db/migrate.js",
     "db:push": "drizzle-kit push"
   },
   "repository": {
