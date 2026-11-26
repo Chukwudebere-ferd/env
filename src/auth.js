@@ -20,6 +20,14 @@ const auth = betterAuth({
   }),
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL,
+  // Pxxl/Cloudflare terminates TLS upstream; x-forwarded-for is not forwarded
+  // to the container. Read the proxy's client-IP header so better-auth can
+  // bucket rate limits per visitor instead of one shared global bucket.
+  advanced: {
+    ipAddress: {
+      ipAddressHeaders: ['cf-connecting-ip', 'x-real-ip', 'x-forwarded-for'],
+    },
+  },
   trustedOrigins: (process.env.CLIENT_URL || 'http://localhost:5173,http://localhost:5174').split(','),
   socialProviders: {
     google: {
