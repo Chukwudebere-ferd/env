@@ -7,6 +7,7 @@ const { emailOTP } = require('better-auth/plugins');
 const { getDb } = require('./db/drizzle');
 const schema = require('./db/schema');
 const { sendMail } = require('./mailer');
+const { allowedOrigins } = require('./origins');
 
 const auth = betterAuth({
   database: drizzleAdapter(getDb(), {
@@ -28,7 +29,7 @@ const auth = betterAuth({
       ipAddressHeaders: ['cf-connecting-ip', 'x-real-ip', 'x-forwarded-for'],
     },
   },
-  trustedOrigins: (process.env.CLIENT_URL || 'http://localhost:5173,http://localhost:5174').split(','),
+  trustedOrigins: allowedOrigins(),
   socialProviders: {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID || '',

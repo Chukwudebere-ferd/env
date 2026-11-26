@@ -14,11 +14,12 @@ const shareAccessRouter = require('./routes/shareAccess');
 const { auth } = require('./auth');
 const { isOtpGateDisabled } = require('./otp');
 const { toNodeHandler } = require('better-auth/node');
+const { allowedOrigins } = require('./origins');
 
 const app = express();
 app.use(helmet());
 app.use(cors({
-  origin: (process.env.CLIENT_URL || 'http://localhost:5173,http://localhost:5174').split(','),
+  origin: allowedOrigins(),
   credentials: true,
 }));
 app.all('/api/auth/*splat', toNodeHandler(auth));
