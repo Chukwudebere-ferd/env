@@ -7,7 +7,7 @@ const { emailOTP } = require('better-auth/plugins');
 const { getDb } = require('./db/drizzle');
 const schema = require('./db/schema');
 const { sendMail } = require('./mailer');
-const { allowedOrigins } = require('./origins');
+const { allowedOrigins, appOrigin } = require('./origins');
 
 const auth = betterAuth({
   database: drizzleAdapter(getDb(), {
@@ -20,7 +20,9 @@ const auth = betterAuth({
     },
   }),
   secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.BETTER_AUTH_URL,
+  // Google's authorized redirect URI uses the custom domain, so better-auth
+  // must build callback/session URLs from that origin on Pxxl.
+  baseURL: process.env.PXXL_ENV ? appOrigin() : process.env.BETTER_AUTH_URL,
   // Pxxl/Cloudflare terminates TLS upstream; x-forwarded-for is not forwarded
   // to the container. Read the proxy's client-IP header so better-auth can
   // bucket rate limits per visitor instead of one shared global bucket.

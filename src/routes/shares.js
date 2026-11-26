@@ -5,6 +5,7 @@ const express = require('express');
 const { getPool } = require('../db');
 const { requireUser } = require('../requireUser');
 const { newToken, hashToken, parseExpiryMinutes, parseMaxUses, isEmail } = require('../shareTokens');
+const { appOrigin } = require('../origins');
 
 const router = express.Router();
 
@@ -16,7 +17,7 @@ async function ownsProject(pool, userEmail, projectId) {
 }
 
 function clientBase() {
-  return (process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].replace(/\/$/, '');
+  return appOrigin().replace(/\/$/, '');
 }
 
 // POST /api/shares — { projectId, collaboratorEmail, expiryPreset?, customMinutes?, maxUses }

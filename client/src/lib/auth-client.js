@@ -1,7 +1,7 @@
 import { createAuthClient } from 'better-auth/react';
 import { emailOTPClient } from 'better-auth/client/plugins';
 
-const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+import { API_BASE as baseURL } from './base.js';
 
 export const authClient = createAuthClient({
   baseURL,

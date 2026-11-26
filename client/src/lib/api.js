@@ -1,6 +1,6 @@
 // API client for env backend. Session cookies are primary; x-user-email is
 // kept as a transitional fallback until the server drops the legacy header.
-const BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+import { API_BASE as BASE } from './base.js';
 
 function headers(email, extra = {}) {
   return {
